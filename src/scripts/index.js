@@ -6,10 +6,17 @@
   Из index.js не допускается что то экспортировать
 */
 
-import { createCardElement, deleteCard, likeCard } from "./components/card.js";
+import { createCardElement, likeCard } from "./components/card.js";
 import { openModalWindow, closeModalWindow, setCloseModalWindowEventListeners } from "./components/modal.js";
 import { enableValidation } from "./components/validation.js";
-import { getCardList, getUserInfo } from "./components/api.js";
+import {
+  getCardList,
+  getUserInfo,
+  setUserInfo,
+  setUserAvatar,
+  addCard,
+  deleteCard,
+} from "./components/api.js";
 
 const placesWrap = document.querySelector(".places__list");
 const profileFormModalWindow = document.querySelector(".popup_type_edit");
@@ -46,34 +53,48 @@ const handlePreviewPicture = ({ name, link }) => {
 
 const handleProfileFormSubmit = (evt) => {
   evt.preventDefault();
-  profileTitle.textContent = profileTitleInput.value;
-  profileDescription.textContent = profileDescriptionInput.value;
-  closeModalWindow(profileFormModalWindow);
+  setUserInfo(profileTitleInput.value, profileDescriptionInput.value)
+    .then((user) => {
+      profileTitle.textContent = user.name;
+      profileDescription.textContent = user.about;
+      closeModalWindow(profileFormModalWindow);
+    })
+    .catch((err) => console.log(err));
 };
 
 const handleAvatarFromSubmit = (evt) => {
   evt.preventDefault();
-  profileAvatar.style.backgroundImage = `url(${avatarInput.value})`;
-  closeModalWindow(avatarFormModalWindow);
+  setUserAvatar(avatarInput.value)
+    .then((user) => {
+      profileAvatar.style.backgroundImage = `url(${user.avatar})`;
+      closeModalWindow(avatarFormModalWindow);
+    })
+    .catch((err) => console.log(err));
 };
 
 const handleCardFormSubmit = (evt) => {
   evt.preventDefault();
-  placesWrap.prepend(
-    createCardElement(
-      {
-        name: cardNameInput.value,
-        link: cardLinkInput.value,
-      },
-      {
-        onPreviewPicture: handlePreviewPicture,
-        onLikeIcon: likeCard,
-        onDeleteCard: deleteCard,
-      }
-    )
-  );
+  addCard(cardNameInput.value, cardLinkInput.value)
+    .then((card) => {
+      placesWrap.prepend(
+        createCardElement(card, {
+          onPreviewPicture: handlePreviewPicture,
+          onLikeIcon: likeCard,
+          onDeleteCard: handleDeleteCard,
+        })
+      );
+      closeModalWindow(cardFormModalWindow);
+      cardForm.reset();
+    })
+    .catch((err) => console.log(err));
+};
 
-  closeModalWindow(cardFormModalWindow);
+const handleDeleteCard = (cardElement, cardId) => {
+  deleteCard(cardId)
+    .then(() => {
+      cardElement.remove();
+    })
+    .catch((err) => console.log(err));
 };
 
 profileForm.addEventListener("submit", handleProfileFormSubmit);
@@ -119,7 +140,7 @@ Promise.all([getCardList(), getUserInfo()])
         createCardElement(data, {
           onPreviewPicture: handlePreviewPicture,
           onLikeIcon: likeCard,
-          onDeleteCard: deleteCard,
+          onDeleteCard: handleDeleteCard,
         })
       );
     });

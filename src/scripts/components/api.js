@@ -40,3 +40,18 @@ export function setUserAvatar(avatar) {
     body: JSON.stringify({ avatar }),
   }).then(checkResponse);
 }
+
+export function addCard(name, link) {
+  return fetch(`${config.baseUrl}/cards`, {
+    method: 'POST',
+    headers: config.headers,
+    body: JSON.stringify({ name, link }),
+  }).then(checkResponse);
+}
+
+export function deleteCard(cardId) {
+  return fetch(`${config.baseUrl}/cards/${cardId}`, {
+    method: 'DELETE',
+    headers: config.headers,
+  }).then(checkResponse);
+}
