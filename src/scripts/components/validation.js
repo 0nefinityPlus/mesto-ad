@@ -35,6 +35,14 @@ function hideInputError(form, input, settings) {
 }
 
 function checkInputValidity(form, input, settings) {
+  if (input.dataset.errorMessage) {
+    const regex = /^[a-zA-Zа-яА-ЯёЁ\s-]+$/;
+    if (input.value && !regex.test(input.value)) {
+      input.setCustomValidity(input.dataset.errorMessage);
+    } else {
+      input.setCustomValidity('');
+    }
+  }
   if (!input.validity.valid) {
     showInputError(form, input, settings);
   } else {
