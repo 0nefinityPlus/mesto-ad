@@ -55,3 +55,10 @@ export function deleteCard(cardId) {
     headers: config.headers,
   }).then(checkResponse);
 }
+
+export function changeLikeCardStatus(cardId, isLiked) {
+  return fetch(`${config.baseUrl}/cards/${cardId}/likes`, {
+    method: isLiked ? 'DELETE' : 'PUT',
+    headers: config.headers,
+  }).then(checkResponse);
+}

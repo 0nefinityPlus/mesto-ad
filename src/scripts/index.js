@@ -6,7 +6,7 @@
   Из index.js не допускается что то экспортировать
 */
 
-import { createCardElement, likeCard } from "./components/card.js";
+import { createCardElement } from "./components/card.js";
 import { openModalWindow, closeModalWindow, setCloseModalWindowEventListeners } from "./components/modal.js";
 import { enableValidation } from "./components/validation.js";
 import {
@@ -16,6 +16,7 @@ import {
   setUserAvatar,
   addCard,
   deleteCard,
+  changeLikeCardStatus,
 } from "./components/api.js";
 
 const placesWrap = document.querySelector(".places__list");
@@ -43,6 +44,8 @@ const profileAvatar = document.querySelector(".profile__image");
 const avatarFormModalWindow = document.querySelector(".popup_type_edit-avatar");
 const avatarForm = avatarFormModalWindow.querySelector(".popup__form");
 const avatarInput = avatarForm.querySelector(".popup__input");
+
+let currentUserId = null;
 
 const handlePreviewPicture = ({ name, link }) => {
   imageElement.src = link;
@@ -72,19 +75,12 @@ const handleAvatarFromSubmit = (evt) => {
     .catch((err) => console.log(err));
 };
 
-const handleCardFormSubmit = (evt) => {
-  evt.preventDefault();
-  addCard(cardNameInput.value, cardLinkInput.value)
-    .then((card) => {
-      placesWrap.prepend(
-        createCardElement(card, {
-          onPreviewPicture: handlePreviewPicture,
-          onLikeIcon: likeCard,
-          onDeleteCard: handleDeleteCard,
-        })
-      );
-      closeModalWindow(cardFormModalWindow);
-      cardForm.reset();
+const handleLike = (cardData, likeButton, likeCount) => {
+  const isLiked = likeButton.classList.contains("card__like-button_is-active");
+  changeLikeCardStatus(cardData._id, isLiked)
+    .then((updatedCard) => {
+      likeButton.classList.toggle("card__like-button_is-active");
+      likeCount.textContent = updatedCard.likes.length;
     })
     .catch((err) => console.log(err));
 };
@@ -93,6 +89,23 @@ const handleDeleteCard = (cardElement, cardId) => {
   deleteCard(cardId)
     .then(() => {
       cardElement.remove();
+    })
+    .catch((err) => console.log(err));
+};
+
+const handleCardFormSubmit = (evt) => {
+  evt.preventDefault();
+  addCard(cardNameInput.value, cardLinkInput.value)
+    .then((card) => {
+      placesWrap.prepend(
+        createCardElement(card, currentUserId, {
+          onPreviewPicture: handlePreviewPicture,
+          onLikeIcon: handleLike,
+          onDeleteCard: handleDeleteCard,
+        })
+      );
+      closeModalWindow(cardFormModalWindow);
+      cardForm.reset();
     })
     .catch((err) => console.log(err));
 };
@@ -135,11 +148,12 @@ enableValidation(validationSettings);
 
 Promise.all([getCardList(), getUserInfo()])
   .then(([cards, user]) => {
+    currentUserId = user._id;
     cards.forEach((data) => {
       placesWrap.append(
-        createCardElement(data, {
+        createCardElement(data, currentUserId, {
           onPreviewPicture: handlePreviewPicture,
-          onLikeIcon: likeCard,
+          onLikeIcon: handleLike,
           onDeleteCard: handleDeleteCard,
         })
       );
