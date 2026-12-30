@@ -1,11 +1,3 @@
-/*
-  Файл index.js является точкой входа в наше приложение
-  и только он должен содержать логику инициализации нашего приложения
-  используя при этом импорты из других файлов
-
-  Из index.js не допускается что то экспортировать
-*/
-
 import { createCardElement } from "./components/card.js";
 import { openModalWindow, closeModalWindow, setCloseModalWindowEventListeners } from "./components/modal.js";
 import { enableValidation, clearValidation } from "./components/validation.js";
@@ -87,11 +79,11 @@ const handleProfileFormSubmit = (evt) => {
       profileDescription.textContent = userData.about;
       closeModalWindow(profileFormModalWindow);
     })
-    .catch(() => {})
+    .catch((err) => console.error(err))
     .finally(() => setButtonText(profileSubmitButton, 'Сохранить'));
 };
 
-const handleAvatarFromSubmit = (evt) => {
+const handleAvatarFormSubmit = (evt) => {
   evt.preventDefault();
   setButtonText(avatarSubmitButton, 'Сохранение…');
   setUserAvatar(avatarInput.value)
@@ -99,7 +91,7 @@ const handleAvatarFromSubmit = (evt) => {
       profileAvatar.style.backgroundImage = `url(${userData.avatar})`;
       closeModalWindow(avatarFormModalWindow);
     })
-    .catch(() => {})
+    .catch((err) => console.error(err))
     .finally(() => setButtonText(avatarSubmitButton, 'Сохранить'));
 };
 
@@ -110,7 +102,7 @@ const handleLike = (cardData, likeButton, likeCount) => {
       likeButton.classList.toggle("card__like-button_is-active");
       likeCount.textContent = updatedCard.likes.length;
     })
-    .catch(() => {});
+    .catch((err) => console.error(err));
 };
 
 const handleDeleteCard = (cardElement, cardId) => {
@@ -128,7 +120,7 @@ const handleRemoveCardSubmit = (evt) => {
       cardToDelete = null;
       closeModalWindow(removeCardModalWindow);
     })
-    .catch(() => {})
+    .catch((err) => console.error(err))
     .finally(() => setButtonText(removeCardSubmitButton, 'Да'));
 };
 
@@ -146,14 +138,15 @@ const handleCardFormSubmit = (evt) => {
       );
       closeModalWindow(cardFormModalWindow);
       cardForm.reset();
+      clearValidation(cardForm, validationSettings);
     })
-    .catch(() => {})
+    .catch((err) => console.error(err))
     .finally(() => setButtonText(cardSubmitButton, 'Создать'));
 };
 
 profileForm.addEventListener("submit", handleProfileFormSubmit);
 cardForm.addEventListener("submit", handleCardFormSubmit);
-avatarForm.addEventListener("submit", handleAvatarFromSubmit);
+avatarForm.addEventListener("submit", handleAvatarFormSubmit);
 removeCardForm.addEventListener("submit", handleRemoveCardSubmit);
 
 openProfileFormButton.addEventListener("click", () => {
@@ -198,4 +191,4 @@ Promise.all([getCardList(), getUserInfo()])
     profileDescription.textContent = user.about;
     profileAvatar.style.backgroundImage = `url(${user.avatar})`;
   })
-  .catch(() => {});
+  .catch((err) => console.error(err));
