@@ -1,40 +1,40 @@
-export function enableValidation(settings) {
+export const enableValidation = (settings) => {
   const forms = document.querySelectorAll(settings.formSelector);
   forms.forEach((form) => {
     setEventListeners(form, settings);
   });
-}
+};
 
-export function clearValidation(form, settings) {
+export const clearValidation = (form, settings) => {
   const inputs = form.querySelectorAll(settings.inputSelector);
   inputs.forEach((input) => {
     hideInputError(form, input, settings);
   });
   const submitButton = form.querySelector(settings.submitButtonSelector);
   if (submitButton) {
-    toggleButtonState(Array.from(inputs), submitButton, settings);
+    disableSubmitButton(submitButton, settings);
   }
-}
+};
 
-function showInputError(form, input, settings) {
+const showInputError = (form, input, settings) => {
   const errorElement = form.querySelector(`.${input.id}-error`);
   input.classList.add(settings.inputErrorClass);
   if (errorElement) {
     errorElement.textContent = input.validationMessage;
     errorElement.classList.add(settings.errorClass);
   }
-}
+};
 
-function hideInputError(form, input, settings) {
+const hideInputError = (form, input, settings) => {
   const errorElement = form.querySelector(`.${input.id}-error`);
   input.classList.remove(settings.inputErrorClass);
   if (errorElement) {
     errorElement.textContent = '';
     errorElement.classList.remove(settings.errorClass);
   }
-}
+};
 
-function checkInputValidity(form, input, settings) {
+const checkInputValidity = (form, input, settings) => {
   if (input.dataset.errorMessage) {
     const regex = /^[a-zA-Zа-яА-ЯёЁ\s-]+$/;
     if (input.value && !regex.test(input.value)) {
@@ -48,23 +48,31 @@ function checkInputValidity(form, input, settings) {
   } else {
     hideInputError(form, input, settings);
   }
-}
+};
 
-function hasInvalidInput(inputList) {
+const hasInvalidInput = (inputList) => {
   return inputList.some((input) => !input.validity.valid);
-}
+};
 
-function toggleButtonState(inputList, submitButton, settings) {
+const disableSubmitButton = (submitButton, settings) => {
+  submitButton.classList.add(settings.inactiveButtonClass);
+  submitButton.disabled = true;
+};
+
+const enableSubmitButton = (submitButton, settings) => {
+  submitButton.classList.remove(settings.inactiveButtonClass);
+  submitButton.disabled = false;
+};
+
+const toggleButtonState = (inputList, submitButton, settings) => {
   if (hasInvalidInput(inputList)) {
-    submitButton.classList.add(settings.inactiveButtonClass);
-    submitButton.disabled = true;
+    disableSubmitButton(submitButton, settings);
   } else {
-    submitButton.classList.remove(settings.inactiveButtonClass);
-    submitButton.disabled = false;
+    enableSubmitButton(submitButton, settings);
   }
-}
+};
 
-function setEventListeners(form, settings) {
+const setEventListeners = (form, settings) => {
   const inputList = Array.from(form.querySelectorAll(settings.inputSelector));
   const submitButton = form.querySelector(settings.submitButtonSelector);
   toggleButtonState(inputList, submitButton, settings);
@@ -74,4 +82,4 @@ function setEventListeners(form, settings) {
       toggleButtonState(inputList, submitButton, settings);
     });
   });
-}
+};
