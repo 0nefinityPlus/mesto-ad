@@ -9,12 +9,12 @@ const handleEscUp = (evt) => {
 
 export const openModalWindow = (modalWindow) => {
   modalWindow.classList.add("popup_is-opened");
-  document.addEventListener("keyup", handleEscUp);
+  document.addEventListener("keydown", handleEscUp);
 };
 
 export const closeModalWindow = (modalWindow) => {
   modalWindow.classList.remove("popup_is-opened");
-  document.removeEventListener("keyup", handleEscUp);
+  document.removeEventListener("keydown", handleEscUp);
 };
 
 export const setCloseModalWindowEventListeners = (modalWindow) => {
@@ -23,8 +23,8 @@ export const setCloseModalWindowEventListeners = (modalWindow) => {
     closeModalWindow(modalWindow);
   });
 
-  modalWindow.addEventListener("mousedown", (evt) => {
-    if (evt.target.classList.contains("popup")) {
+  modalWindow.addEventListener("click", (evt) => {
+    if (evt.target === modalWindow) {
       closeModalWindow(modalWindow);
     }
   });
