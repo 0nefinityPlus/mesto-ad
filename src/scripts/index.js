@@ -84,7 +84,7 @@ const handleProfileFormSubmit = (evt) => {
       profileDescription.textContent = user.about;
       closeModalWindow(profileFormModalWindow);
     })
-    .catch((err) => console.log(err))
+    .catch((err) => console.error(err))
     .finally(() => setButtonText(profileSubmitButton, 'Сохранить'));
 };
 
@@ -96,7 +96,7 @@ const handleAvatarFromSubmit = (evt) => {
       profileAvatar.style.backgroundImage = `url(${user.avatar})`;
       closeModalWindow(avatarFormModalWindow);
     })
-    .catch((err) => console.log(err))
+    .catch((err) => console.error(err))
     .finally(() => setButtonText(avatarSubmitButton, 'Сохранить'));
 };
 
@@ -107,7 +107,7 @@ const handleLike = (cardData, likeButton, likeCount) => {
       likeButton.classList.toggle("card__like-button_is-active");
       likeCount.textContent = updatedCard.likes.length;
     })
-    .catch((err) => console.log(err));
+    .catch((err) => console.error(err));
 };
 
 const handleDeleteCard = (cardElement, cardId) => {
@@ -125,7 +125,7 @@ const handleRemoveCardSubmit = (evt) => {
       cardToDelete = null;
       closeModalWindow(removeCardModalWindow);
     })
-    .catch((err) => console.log(err))
+    .catch((err) => console.error(err))
     .finally(() => setButtonText(removeCardSubmitButton, 'Да'));
 };
 
@@ -144,7 +144,7 @@ const handleCardFormSubmit = (evt) => {
       closeModalWindow(cardFormModalWindow);
       cardForm.reset();
     })
-    .catch((err) => console.log(err))
+    .catch((err) => console.error(err))
     .finally(() => setButtonText(cardSubmitButton, 'Создать'));
 };
 
@@ -195,4 +195,4 @@ Promise.all([getCardList(), getUserInfo()])
     profileDescription.textContent = user.about;
     profileAvatar.style.backgroundImage = `url(${user.avatar})`;
   })
-  .catch((err) => console.log(err));
+  .catch((err) => console.error(err));
