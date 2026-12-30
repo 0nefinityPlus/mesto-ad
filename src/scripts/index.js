@@ -78,13 +78,16 @@ const handlePreviewPicture = ({ name, link }) => {
 const handleProfileFormSubmit = (evt) => {
   evt.preventDefault();
   setButtonText(profileSubmitButton, 'Сохранение…');
-  setUserInfo(profileTitleInput.value, profileDescriptionInput.value)
-    .then((user) => {
-      profileTitle.textContent = user.name;
-      profileDescription.textContent = user.about;
+  setUserInfo({
+    name: profileTitleInput.value,
+    about: profileDescriptionInput.value,
+  })
+    .then((userData) => {
+      profileTitle.textContent = userData.name;
+      profileDescription.textContent = userData.about;
       closeModalWindow(profileFormModalWindow);
     })
-    .catch((err) => console.error(err))
+    .catch(() => {})
     .finally(() => setButtonText(profileSubmitButton, 'Сохранить'));
 };
 
@@ -92,11 +95,11 @@ const handleAvatarFromSubmit = (evt) => {
   evt.preventDefault();
   setButtonText(avatarSubmitButton, 'Сохранение…');
   setUserAvatar(avatarInput.value)
-    .then((user) => {
-      profileAvatar.style.backgroundImage = `url(${user.avatar})`;
+    .then((userData) => {
+      profileAvatar.style.backgroundImage = `url(${userData.avatar})`;
       closeModalWindow(avatarFormModalWindow);
     })
-    .catch((err) => console.error(err))
+    .catch(() => {})
     .finally(() => setButtonText(avatarSubmitButton, 'Сохранить'));
 };
 
@@ -107,7 +110,7 @@ const handleLike = (cardData, likeButton, likeCount) => {
       likeButton.classList.toggle("card__like-button_is-active");
       likeCount.textContent = updatedCard.likes.length;
     })
-    .catch((err) => console.error(err));
+    .catch(() => {});
 };
 
 const handleDeleteCard = (cardElement, cardId) => {
@@ -125,7 +128,7 @@ const handleRemoveCardSubmit = (evt) => {
       cardToDelete = null;
       closeModalWindow(removeCardModalWindow);
     })
-    .catch((err) => console.error(err))
+    .catch(() => {})
     .finally(() => setButtonText(removeCardSubmitButton, 'Да'));
 };
 
@@ -144,7 +147,7 @@ const handleCardFormSubmit = (evt) => {
       closeModalWindow(cardFormModalWindow);
       cardForm.reset();
     })
-    .catch((err) => console.error(err))
+    .catch(() => {})
     .finally(() => setButtonText(cardSubmitButton, 'Создать'));
 };
 
@@ -195,4 +198,4 @@ Promise.all([getCardList(), getUserInfo()])
     profileDescription.textContent = user.about;
     profileAvatar.style.backgroundImage = `url(${user.avatar})`;
   })
-  .catch((err) => console.error(err));
+  .catch(() => {});
