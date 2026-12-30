@@ -24,11 +24,13 @@ const profileFormModalWindow = document.querySelector(".popup_type_edit");
 const profileForm = profileFormModalWindow.querySelector(".popup__form");
 const profileTitleInput = profileForm.querySelector(".popup__input_type_name");
 const profileDescriptionInput = profileForm.querySelector(".popup__input_type_description");
+const profileSubmitButton = profileForm.querySelector(".popup__button");
 
 const cardFormModalWindow = document.querySelector(".popup_type_new-card");
 const cardForm = cardFormModalWindow.querySelector(".popup__form");
 const cardNameInput = cardForm.querySelector(".popup__input_type_card-name");
 const cardLinkInput = cardForm.querySelector(".popup__input_type_url");
+const cardSubmitButton = cardForm.querySelector(".popup__button");
 
 const imageModalWindow = document.querySelector(".popup_type_image");
 const imageElement = imageModalWindow.querySelector(".popup__image");
@@ -36,6 +38,7 @@ const imageCaption = imageModalWindow.querySelector(".popup__caption");
 
 const removeCardModalWindow = document.querySelector(".popup_type_remove-card");
 const removeCardForm = removeCardModalWindow.querySelector(".popup__form");
+const removeCardSubmitButton = removeCardForm.querySelector(".popup__button");
 
 const openProfileFormButton = document.querySelector(".profile__edit-button");
 const openCardFormButton = document.querySelector(".profile__add-button");
@@ -47,6 +50,7 @@ const profileAvatar = document.querySelector(".profile__image");
 const avatarFormModalWindow = document.querySelector(".popup_type_edit-avatar");
 const avatarForm = avatarFormModalWindow.querySelector(".popup__form");
 const avatarInput = avatarForm.querySelector(".popup__input");
+const avatarSubmitButton = avatarForm.querySelector(".popup__button");
 
 let currentUserId = null;
 let cardToDelete = null;
@@ -60,6 +64,10 @@ const validationSettings = {
   errorClass: 'popup__error_visible',
 };
 
+const setButtonText = (button, text) => {
+  button.textContent = text;
+};
+
 const handlePreviewPicture = ({ name, link }) => {
   imageElement.src = link;
   imageElement.alt = name;
@@ -69,23 +77,27 @@ const handlePreviewPicture = ({ name, link }) => {
 
 const handleProfileFormSubmit = (evt) => {
   evt.preventDefault();
+  setButtonText(profileSubmitButton, 'Сохранение…');
   setUserInfo(profileTitleInput.value, profileDescriptionInput.value)
     .then((user) => {
       profileTitle.textContent = user.name;
       profileDescription.textContent = user.about;
       closeModalWindow(profileFormModalWindow);
     })
-    .catch((err) => console.log(err));
+    .catch((err) => console.log(err))
+    .finally(() => setButtonText(profileSubmitButton, 'Сохранить'));
 };
 
 const handleAvatarFromSubmit = (evt) => {
   evt.preventDefault();
+  setButtonText(avatarSubmitButton, 'Сохранение…');
   setUserAvatar(avatarInput.value)
     .then((user) => {
       profileAvatar.style.backgroundImage = `url(${user.avatar})`;
       closeModalWindow(avatarFormModalWindow);
     })
-    .catch((err) => console.log(err));
+    .catch((err) => console.log(err))
+    .finally(() => setButtonText(avatarSubmitButton, 'Сохранить'));
 };
 
 const handleLike = (cardData, likeButton, likeCount) => {
@@ -106,17 +118,20 @@ const handleDeleteCard = (cardElement, cardId) => {
 const handleRemoveCardSubmit = (evt) => {
   evt.preventDefault();
   if (!cardToDelete) return;
+  setButtonText(removeCardSubmitButton, 'Удаление…');
   deleteCard(cardToDelete.id)
     .then(() => {
       cardToDelete.element.remove();
       cardToDelete = null;
       closeModalWindow(removeCardModalWindow);
     })
-    .catch((err) => console.log(err));
+    .catch((err) => console.log(err))
+    .finally(() => setButtonText(removeCardSubmitButton, 'Да'));
 };
 
 const handleCardFormSubmit = (evt) => {
   evt.preventDefault();
+  setButtonText(cardSubmitButton, 'Создание…');
   addCard(cardNameInput.value, cardLinkInput.value)
     .then((card) => {
       placesWrap.prepend(
@@ -129,7 +144,8 @@ const handleCardFormSubmit = (evt) => {
       closeModalWindow(cardFormModalWindow);
       cardForm.reset();
     })
-    .catch((err) => console.log(err));
+    .catch((err) => console.log(err))
+    .finally(() => setButtonText(cardSubmitButton, 'Создать'));
 };
 
 profileForm.addEventListener("submit", handleProfileFormSubmit);
