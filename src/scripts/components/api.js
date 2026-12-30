@@ -1,5 +1,5 @@
 const config = {
-  baseUrl: 'https://mesto.nomoreparties.co/v1/apf-cohort-203',
+  baseUrl: 'https://mesto.ffapi.ru/v1/apf-cohort-203',
   headers: {
     authorization: '7beb665b-cce8-4121-8e3f-05719703221c',
     'Content-Type': 'application/json',
