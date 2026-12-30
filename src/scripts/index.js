@@ -34,6 +34,9 @@ const imageModalWindow = document.querySelector(".popup_type_image");
 const imageElement = imageModalWindow.querySelector(".popup__image");
 const imageCaption = imageModalWindow.querySelector(".popup__caption");
 
+const removeCardModalWindow = document.querySelector(".popup_type_remove-card");
+const removeCardForm = removeCardModalWindow.querySelector(".popup__form");
+
 const openProfileFormButton = document.querySelector(".profile__edit-button");
 const openCardFormButton = document.querySelector(".profile__add-button");
 
@@ -46,6 +49,7 @@ const avatarForm = avatarFormModalWindow.querySelector(".popup__form");
 const avatarInput = avatarForm.querySelector(".popup__input");
 
 let currentUserId = null;
+let cardToDelete = null;
 
 const handlePreviewPicture = ({ name, link }) => {
   imageElement.src = link;
@@ -86,9 +90,18 @@ const handleLike = (cardData, likeButton, likeCount) => {
 };
 
 const handleDeleteCard = (cardElement, cardId) => {
-  deleteCard(cardId)
+  cardToDelete = { element: cardElement, id: cardId };
+  openModalWindow(removeCardModalWindow);
+};
+
+const handleRemoveCardSubmit = (evt) => {
+  evt.preventDefault();
+  if (!cardToDelete) return;
+  deleteCard(cardToDelete.id)
     .then(() => {
-      cardElement.remove();
+      cardToDelete.element.remove();
+      cardToDelete = null;
+      closeModalWindow(removeCardModalWindow);
     })
     .catch((err) => console.log(err));
 };
@@ -113,6 +126,7 @@ const handleCardFormSubmit = (evt) => {
 profileForm.addEventListener("submit", handleProfileFormSubmit);
 cardForm.addEventListener("submit", handleCardFormSubmit);
 avatarForm.addEventListener("submit", handleAvatarFromSubmit);
+removeCardForm.addEventListener("submit", handleRemoveCardSubmit);
 
 openProfileFormButton.addEventListener("click", () => {
   profileTitleInput.value = profileTitle.textContent;
